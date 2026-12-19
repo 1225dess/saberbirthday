@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHANTOM THIEVES: BIRTHDAY QUEST</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,900;1,900&family=Russo+One&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --p5-red: #E60012;
+            --p5-black: #0D0D0D;
+            --p5-white: #FFFFFF;
+            --p5-yellow: #FFD700;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 16px;
+            background-color: var(--p5-black);
+            color: var(--p5-white);
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Halftone background & dynamic diagonal slashes */
+        .bg-halftone {
+            position: fixed;
+            inset: 0;
+            z-index: -3;
+            background-color: var(--p5-black);
+            background-image:
+                radial-gradient(rgba(230, 0, 18, 0.38) 2px, transparent 2.5px),
+                radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1.5px);
+            background-size: 24px 24px;
+            background-position: 0 0, 12px 12px;
+        }
+
+        .bg-slashes {
+            position: fixed;
+            inset: -25%;
+            z-index: -2;
+            background: repeating-linear-gradient(
+                -18deg,
+                transparent,
+                transparent 60px,
+                rgba(230, 0, 18, 0.14) 60px,
+                rgba(230, 0, 18, 0.14) 120px
+            );
+            pointer-events: none;
+            animation: slideBg 22s linear infinite;
+        }
+
+        @keyframes slideBg {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(40px, 120px); }
+        }
+
+        .bg-red-banner {
+            position: fixed;
+            top: 14%;
+            left: -10%;
+            width: 120%;
+            height: 58%;
+            background: var(--p5-red);
+            z-index: -1;
+            clip-path: polygon(0 18%, 100% 0%, 100% 82%, 0% 100%);
+            opacity: 0.92;
+            box-shadow: 0 0 60px rgba(0, 0, 0, 0.9);
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+
+        /* Floating P5R Stars */
+        .p5-star {
+            position: fixed;
+            z-index: -1;
+            pointer-events: none;
+            animation: floatStar 6s ease-in-out infinite;
+        }
+
+        @keyframes floatStar {
+            0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+            50% { transform: translateY(-16px) rotate(16deg) scale(1.08); }
+        }
+
+        .star-1 { width: 88px; height: 88px; top: 20px; left: 16px; animation-delay: 0s; }
+        .star-2 { width: 112px; height: 112px; bottom: 24px; right: 20px; animation-delay: -2s; }
+        .star-3 { width: 64px; height: 64px; top: 22%; right: 32px; animation-delay: -4s; }
+
+        /* Typography */
+        .font-display {
+            font-family: 'Russo One', 'Impact', 'Arial Black', sans-serif;
+            letter-spacing: 0.04em;
+        }
+
+        .font-comic {
+            font-family: 'Montserrat', -apple-system, sans-serif;
+            font-weight: 900;
+            font-style: italic;
+        }
+
+        /* Main wrapper */
+        .app-container {
+            width: 100%;
+            max-width: 780px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Comic Cards */
+        .p5-card {
+            background: var(--p5-black);
+            border: 4px solid var(--p5-white);
+            clip-path: polygon(1.5% 0%, 100% 2.5%, 98.5% 98%, 0% 100%);
+            box-shadow: 12px 12px 0 var(--p5-red);
+            padding: 36px 28px;
+            position: relative;
+        }
+
+        .p5-badge {
+            background: var(--p5-yellow);
+            color: var(--p5-black);
+            transform: skew(-10deg) rotate(-2deg);
+            border: 3px solid var(--p5-black);
+            box-shadow: 6px 6px 0 var(--p5-black);
+            display: inline-block;
+            padding: 8px 20px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .p5-badge-red {
+            background: var(--p5-red);
+            color: var(--p5-white);
+            transform: skew(-10deg) rotate(1deg);
+            border: 3px solid var(--p5-white);
+            box-shadow: 6px 6px 0 var(--p5-black);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 18px;
+        }
+
+        /* Intro Screen */
+        .text-center {
+            text-align: center;
+        }
+
+        .intro-title {
+            font-size: clamp(2rem, 6vw, 4.2rem);
+            line-height: 1.02;
+            color: var(--p5-white);
+            text-transform: uppercase;
+            text-shadow: 6px 6px 0 var(--p5-red);
+            transform: rotate(-2deg);
+            margin: 22px 0 26px;
+        }
+
+        .intro-title .highlight-name {
+            color: var(--p5-yellow);
+            text-shadow: 6px 6px 0 var(--p5-black);
+        }
+
+        .intro-message-box {
+            background: var(--p5-white);
+            color: var(--p5-black);
+            clip-path: polygon(0 3%, 100% 0, 99% 95%, 1% 100%);
+            transform: rotate(-1deg);
+            border: 4px solid var(--p5-black);
+            box-shadow: 10px 10px 0 var(--p5-black);
+            padding: 24px 26px;
+            margin: 0 auto 30px;
+            max-width: 640px;
+            font-size: clamp(1rem, 2.4vw, 1.35rem);
+            line-height: 1.35;
+        }
+
+        .hint-text {
+            margin-top: 14px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            color: #bdbdbd;
+            text-transform: uppercase;
+        }
+
+        /* Quiz Header & Progress */
+        .quiz-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .mission-label {
+            font-size: 0.75rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            opacity: 0.9;
+        }
+
+        .progress-text {
+            font-size: 1.3rem;
+            color: var(--p5-yellow);
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 14px;
+            background: #222222;
+            border: 2px solid var(--p5-white);
+            transform: skew(-10deg);
+            overflow: hidden;
+            margin-bottom: 22px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 10%;
+            background: linear-gradient(90deg, var(--p5-red), var(--p5-yellow));
+            transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .quiz-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .question-chip {
+            background: var(--p5-red);
+            color: var(--p5-white);
+            border: 2px solid var(--p5-white);
+            transform: skew(-10deg);
+            padding: 4px 14px;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+        }
+
+        .streak-chip {
+            background: var(--p5-yellow);
+            color: var(--p5-black);
+            border: 2px solid var(--p5-black);
+            transform: skew(-10deg);
+            padding: 4px 14px;
+            font-size: 0.9rem;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        /* Question Box */
+        .question-box {
+            background: var(--p5-white);
+            color: var(--p5-black);
+            clip-path: polygon(0 4%, 100% 0, 99% 94%, 1% 100%);
+            transform: rotate(-1deg);
+            border: 4px solid var(--p5-black);
+            box-shadow: 8px 8px 0 var(--p5-black);
+            padding: 22px 24px;
+            margin-bottom: 24px;
+            font-size: clamp(1.2rem, 3.1vw, 1.85rem);
+            line-height: 1.25;
+        }
+
+        /* Answer Buttons */
+        .answers-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .answer-btn {
+            width: 100%;
+            background: var(--p5-black);
+            color: var(--p5-white);
+            border: 3px solid var(--p5-white);
+            clip-path: polygon(1% 0%, 99% 5%, 100% 95%, 0% 100%);
+            transform: skew(-4deg);
+            transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 18px;
+            box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.9);
+            font-family: inherit;
+        }
+
+        .answer-btn:hover,
+        .answer-btn:focus-visible {
+            background: var(--p5-white);
+            color: var(--p5-black);
+            border-color: var(--p5-yellow);
+            transform: skew(-4deg) translateX(8px) scale(1.015);
+            box-shadow: -6px 6px 0 var(--p5-red), 8px 8px 0 var(--p5-black);
+            outline: none;
+        }
+
+        .answer-btn:active {
+            transform: skew(-4deg) translateX(3px) scale(0.98);
+        }
+
+        .btn-num {
+            background: var(--p5-red);
+            color: var(--p5-white);
+            border: 2px solid var(--p5-white);
+            transform: skew(4deg);
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.16s;
+        }
+
+        .answer-btn:hover .btn-num,
+        .answer-btn:focus-visible .btn-num {
+            background: var(--p5-black);
+            color: var(--p5-yellow);
+            border-color: var(--p5-black);
+        }
+
+        .btn-text {
+            transform: skew(4deg);
+            font-size: clamp(0.95rem, 2.2vw, 1.15rem);
+            line-height: 1.3;
+        }
+
+        /* Primary CTA Button */
+        .p5-btn-primary {
+            background: var(--p5-red);
+            color: var(--p5-white);
+            border: 4px solid var(--p5-white);
+            transform: skew(-8deg);
+            box-shadow: 8px 8px 0 var(--p5-black);
+            padding: 16px 38px;
+            font-size: clamp(1.2rem, 3.2vw, 1.85rem);
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+
+        .p5-btn-primary span {
+            display: inline-block;
+            transform: skew(8deg);
+        }
+
+        .p5-btn-primary:hover,
+        .p5-btn-primary:focus-visible {
+            background: var(--p5-yellow);
+            color: var(--p5-black);
+            border-color: var(--p5-black);
+            transform: skew(-8deg) scale(1.06);
+            box-shadow: 10px 10px 0 var(--p5-red);
+            outline: none;
+        }
+
+        /* Victory Screen */
+        .victory-title {
+            font-size: clamp(2.1rem, 6.5vw, 4.3rem);
+            line-height: 1.05;
+            color: var(--p5-white);
+            text-transform: uppercase;
+            text-shadow: 6px 6px 0 var(--p5-red);
+            transform: rotate(-2deg);
+            margin: 18px 0 10px;
+        }
+
+        .victory-sub {
+            color: var(--p5-yellow);
+            font-size: clamp(0.95rem, 2.3vw, 1.25rem);
+            text-transform: uppercase;
+            margin: 0 0 26px;
+        }
+
+        .code-panel {
+            background: rgba(230, 0, 18, 0.94);
+            border: 4px solid var(--p5-white);
+            clip-path: polygon(1% 3%, 99% 0%, 100% 97%, 0% 100%);
+            box-shadow: 10px 10px 0 var(--p5-black);
+            padding: 26px 20px;
+            margin-bottom: 28px;
+        }
+
+        .code-label {
+            font-size: 0.85rem;
+            font-weight: 900;
+            letter-spacing: 0.12em;
+            color: var(--p5-yellow);
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+
+        .digits-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .code-digit-box {
+            width: 74px;
+            height: 88px;
+            background: var(--p5-black);
+            color: var(--p5-yellow);
+            border: 4px solid var(--p5-white);
+            transform: skew(-8deg) rotate(-2deg);
+            box-shadow: 7px 7px 0 var(--p5-black);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.1rem;
+            transition: transform 0.2s;
+        }
+
+        .code-digit-box:nth-child(even) {
+            background: var(--p5-white);
+            color: var(--p5-black);
+            border-color: var(--p5-black);
+            transform: skew(-8deg) rotate(2deg);
+        }
+
+        .code-digit-box:hover {
+            transform: skew(-8deg) scale(1.12) rotate(0deg);
+        }
+
+        .riddle-box {
+            background: var(--p5-black);
+            color: var(--p5-white);
+            border: 2px solid var(--p5-yellow);
+            transform: skew(-3deg);
+            padding: 16px 20px;
+            max-width: 560px;
+            margin: 0 auto;
+        }
+
+        .riddle-box p {
+            margin: 0;
+            transform: skew(3deg);
+            font-size: clamp(0.95rem, 2.2vw, 1.15rem);
+            line-height: 1.4;
+        }
+
+        /* Animations */
+        @keyframes cardPopIn {
+            0% {
+                opacity: 0;
+                transform: translateX(-48px) skew(-10deg) scale(0.92);
+            }
+            70% {
+                opacity: 1;
+                transform: translateX(6px) skew(2deg) scale(1.015);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(0) skew(0deg) scale(1);
+            }
+        }
+
+        .animate-card-in {
+            animation: cardPopIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes screenShake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            15% { transform: translate(-16px, 10px) rotate(-1.5deg); }
+            30% { transform: translate(16px, -10px) rotate(1.5deg); }
+            45% { transform: translate(-12px, -8px) rotate(-1deg); }
+            60% { transform: translate(12px, 8px) rotate(1deg); }
+            75% { transform: translate(-6px, 4px) rotate(-0.5deg); }
+            90% { transform: translate(6px, -4px) rotate(0.5deg); }
+        }
+
+        .shake-active {
+            animation: screenShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+        }
+
+        /* Flash Overlays */
+        .flash-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.12s ease;
+        }
+
+        .flash-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .flash-correct {
+            background: rgba(255, 215, 0, 0.94);
+            clip-path: polygon(0 12%, 100% 0, 100% 88%, 0 100%);
+        }
+
+        .flash-wrong {
+            background: rgba(230, 0, 18, 0.95);
+            clip-path: polygon(0 0, 100% 10%, 100% 90%, 0 100%);
+        }
+
+        .flash-stamp {
+            text-align: center;
+            padding: 0 20px;
+            transform: rotate(-6deg) skew(-8deg);
+        }
+
+        .flash-overlay.active .flash-stamp {
+            animation: stampSlam 0.32s cubic-bezier(0.17, 0.89, 0.32, 1.49) forwards;
+        }
+
+        @keyframes stampSlam {
+            0% { transform: rotate(-12deg) skew(-10deg) scale(2.2); opacity: 0; }
+            100% { transform: rotate(-6deg) skew(-8deg) scale(1); opacity: 1; }
+        }
+
+        .flash-main {
+            font-size: clamp(2.4rem, 9vw, 5.5rem);
+            line-height: 1;
+            text-transform: uppercase;
+        }
+
+        .flash-correct .flash-main {
+            color: var(--p5-black);
+            text-shadow: 6px 6px 0 var(--p5-red);
+        }
+
+        .flash-wrong .flash-main {
+            color: var(--p5-white);
+            text-shadow: 6px 6px 0 var(--p5-black);
+        }
+
+        .flash-sub {
+            display: inline-block;
+            margin-top: 14px;
+            padding: 8px 22px;
+            background: var(--p5-black);
+            border: 3px solid var(--p5-white);
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            text-transform: uppercase;
+        }
+
+        .flash-correct .flash-sub {
+            color: var(--p5-white);
+        }
+
+        .flash-wrong .flash-sub {
+            color: var(--p5-yellow);
+        }
+
+        /* Confetti Layer */
+        .confetti-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 2;
+            overflow: hidden;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            top: -12%;
+            opacity: 0.92;
+            animation: confettiFall linear infinite;
+            will-change: transform;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(0) translateX(0) rotate(0deg) skew(-12deg); }
+            50% { transform: translateY(55vh) translateX(22px) rotate(220deg) skew(-12deg); }
+            100% { transform: translateY(115vh) translateX(-18px) rotate(440deg) skew(-12deg); }
+        }
+
+        /* Mobile tweaks */
+        @media (max-width: 600px) {
+            body { padding: 12px; }
+            .p5-card { padding: 24px 16px; }
+            .intro-message-box { padding: 18px 16px; }
+            .question-box { padding: 18px 16px; }
+            .code-digit-box { width: 58px; height: 70px; font-size: 2.3rem; }
+            .star-1 { width: 56px; height: 56px; }
+            .star-2 { width: 72px; height: 72px; }
+            .star-3 { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Festive Confetti -->
+    <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+
+    <!-- Background Layers -->
+    <div class="bg-halftone"></div>
+    <div class="bg-slashes"></div>
+    <div class="bg-red-banner" id="bg-banner"></div>
+
+    <!-- Decorative P5R Stars -->
+    <svg class="p5-star star-1" viewBox="0 0 100 100" fill="#FFD700" aria-hidden="true">
+        <polygon points="50,2 62,36 98,38 69,60 79,95 50,74 21,95 31,60 2,38 38,36" stroke="#0D0D0D" stroke-width="4"/>
+    </svg>
+    <svg class="p5-star star-2" viewBox="0 0 100 100" fill="#FFFFFF" aria-hidden="true">
+        <polygon points="50,2 62,36 98,38 69,60 79,95 50,74 21,95 31,60 2,38 38,36" stroke="#0D0D0D" stroke-width="4"/>
+    </svg>
+    <svg class="p5-star star-3" viewBox="0 0 100 100" fill="#0D0D0D" aria-hidden="true">
+        <polygon points="50,2 62,36 98,38 69,60 79,95 50,74 21,95 31,60 2,38 38,36" stroke="#FFD700" stroke-width="4"/>
+    </svg>
+
+    <!-- Correct / Mission Start Flash Overlay -->
+    <div id="flash-correct" class="flash-overlay flash-correct" aria-live="polite">
+        <div class="flash-stamp">
+            <div id="correct-maintext" class="flash-main font-display">NICE!</div>
+            <div id="correct-subtext" class="flash-sub font-comic">CORRECT!</div>
+        </div>
+    </div>
+
+    <!-- Wrong Answer Flash Overlay -->
+    <div id="flash-wrong" class="flash-overlay flash-wrong" aria-live="polite">
+        <div class="flash-stamp">
+            <div class="flash-main font-display">MISSION FAILED!</div>
+            <div class="flash-sub font-comic">НЕПРАВИЛЬНО! НАЗАД В НАЧАЛО!</div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main id="app-container" class="app-container">
+
+        <!-- SCREEN 1: FESTIVE INTRO -->
+        <section id="intro-screen" class="p5-card text-center animate-card-in">
+            <span class="p5-badge font-display">★ SPECIAL BIRTHDAY EDITION ★</span>
+
+            <h1 class="intro-title font-display">
+                С ДНЁМ РОЖДЕНИЯ,<br>
+                <span class="highlight-name">АДИЛЬЖАН!</span>
+            </h1>
+
+            <div class="intro-message-box">
+                <p class="font-comic" style="margin: 0;">
+                    Это мы навайбгунили для тебя сайт, чтобы было не так скучно, потому что мы сделали дерьмо, и надо было это чем-то разбавить, но сами мы ничего делать не умеем.
+                </p>
+            </div>
+
+            <button id="start-btn" type="button" class="p5-btn-primary font-display">
+                <span>★ ПОГНАЛИ! ★</span>
+            </button>
+            <div class="hint-text">Впереди 10 вопросов · Ошибка = сброс на старт</div>
+        </section>
+
+        <!-- SCREEN 2: QUIZ HEADER + CARD -->
+        <header id="quiz-header" class="quiz-header hidden">
+            <div class="p5-badge font-display">PHANTOM QUEST</div>
+            <div class="p5-badge-red">
+                <span class="mission-label">MISSION</span>
+                <span id="progress-text" class="progress-text font-display">01 / 10</span>
+            </div>
+        </header>
+
+        <section id="quiz-screen" class="p5-card hidden">
+            <div class="progress-track">
+                <div id="progress-bar" class="progress-fill"></div>
+            </div>
+
+            <div class="quiz-meta">
+                <span class="question-chip font-display">QUESTION #<span id="question-number">1</span></span>
+                <span id="streak-counter" class="streak-chip font-comic">STREAK: 0</span>
+            </div>
+
+            <div class="question-box font-comic" id="question-text">
+                Загрузка вопроса...
+            </div>
+
+            <div id="answers-container" class="answers-grid"></div>
+        </section>
+
+        <!-- SCREEN 3: VICTORY -->
+        <section id="victory-screen" class="p5-card text-center hidden">
+            <span class="p5-badge font-display">★ STAGE CLEAR! ALL-OUT ATTACK ★</span>
+
+            <h2 class="victory-title font-display">С ДНЁМ РОЖДЕНИЯ!</h2>
+            <p class="victory-sub font-comic">ТЫ ПРОШЁЛ ВСЕ 10 ВОПРОСОВ И УКРАЛ НАГРАДУ!</p>
+
+            <div class="code-panel">
+                <div class="code-label">★ СЕКРЕТНЫЙ КОД ПОЛУЧЕН ★</div>
+                <div class="digits-row">
+                    <div class="code-digit-box font-display">8</div>
+                    <div class="code-digit-box font-display">1</div>
+                    <div class="code-digit-box font-display">3</div>
+                    <div class="code-digit-box font-display">5</div>
+                </div>
+                <div class="riddle-box">
+                    <p class="font-comic">
+                        Одна цифра лишняя. Тебе нужно догадаться какая, а оставшиеся расставить в правильном порядке.
+                    </p>
+                </div>
+            </div>
+
+            <button id="restart-btn" type="button" class="p5-btn-primary font-display">
+                <span>↺ ПРОЙТИ ЗАНОВО</span>
+            </button>
+        </section>
+
+    </main>
+
+    <script>
+        (function () {
+            const questions = [
+                {
+                    text: "В чём смысл жизни?",
+                    options: [
+                        "Любить Кипоша",
+                        "Гладить Кипоша",
+                        "Бить Кипоша",
+                        "Писать баллады для Кипоша"
+                    ],
+                    anyCorrect: true,
+                    correctMain: "NICE!",
+                    correctSub: "ВСЕ СРАЗУ — ВЕРНО!"
+                },
+                {
+                    text: "Когда вышел ивент с Пайро Токеном?",
+                    options: ["47", "49", "50", "42"],
+                    correctIndex: 1,
+                    correctMain: "NICE!",
+                    correctSub: "CORRECT! #49"
+                },
+                {
+                    text: "Что лучше?",
+                    options: ["KFC", "Burger King", "Maybe Baby", "5D аттракцион"],
+                    correctIndex: 2,
+                    correctMain: "NICE!",
+                    correctSub: "MAYBE BABY!"
+                },
+                {
+                    text: "Maybe Baby или Дора?",
+                    options: ["Maybe Baby", "Дора", "Инстасамка", "Кипош"],
+                    correctIndex: 3,
+                    correctMain: "CLEAR!",
+                    correctSub: "КИПОШ ВСЕГДА ПОБЕЖДАЕТ!"
+                },
+                {
+                    text: "Кто такой Google Фонд?",
+                    options: [
+                        "Фрукт, Фрукт, Google Фонд, Google Фонд",
+                        "Пидр, мы с тобой больше не дружим",
+                        "Кто такой спейскор лама?",
+                        "Кинг Донер говяжий острый комбо М"
+                    ],
+                    correctIndex: 1,
+                    correctMain: "NICE!",
+                    correctSub: "ВСЁ ВЕРНО!"
+                },
+                {
+                    text: "Кто такая ФГД?",
+                    options: [
+                        "Тебе ещё рано об этом знать",
+                        "Тебе уже надо об этом знать",
+                        "Тебе лучше об этом знать",
+                        "Тебе никогда не узнать"
+                    ],
+                    correctIndex: 0,
+                    correctMain: "CLEAR!",
+                    correctSub: "ПРАВИЛЬНО!"
+                },
+                {
+                    text: "Кто главный персонаж в Фортнайте?",
+                    options: [
+                        "Плод, резина, резина",
+                        "Мадина",
+                        "Джон Мухаммед Фортнайт",
+                        "Сэр Оскар Второй"
+                    ],
+                    correctIndex: 3,
+                    correctMain: "NICE!",
+                    correctSub: "ЛЕГЕНДАРНО!"
+                },
+                {
+                    text: "Почему Гуглфонд надел кофту Санса?",
+                    options: [
+                        "Чтобы скрыть футболку Морти под ней",
+                        "Потому что у него больше нету кофт",
+                        "Потому что у него 50 игрушек Kinder Joy One Piece",
+                        "Почему этот говяжий донер острый, очень острый?"
+                    ],
+                    correctIndex: 3,
+                    correctMain: "CLEAR!",
+                    correctSub: "ОЧЕНЬ ОСТРЫЙ ОТВЕТ!"
+                },
+                {
+                    text: "Что произойдёт 25 декабря?",
+                    options: [
+                        "Nintendo Direct",
+                        "PlayStation Direct",
+                        "Xbox Direct",
+                        "Microsoft Direct"
+                    ],
+                    correctIndex: 0,
+                    correctMain: "NICE!",
+                    correctSub: "BINGO!"
+                },
+                {
+                    text: "Как ты относишься к GTA 6?",
+                    options: [
+                        "Очень положительно",
+                        "Очень плохо",
+                        "Third option theory",
+                        "Fourth option theory"
+                    ],
+                    anyCorrect: true,
+                    correctMain: "CLEAR!",
+                    correctSub: "STAGE CLEAR!"
+                }
+            ];
+
+            let currentQuestion = 0;
+            let streak = 0;
+            let isTransitioning = false;
+
+            const appContainer = document.getElementById('app-container');
+            const confettiLayer = document.getElementById('confetti-layer');
+            const bgBanner = document.getElementById('bg-banner');
+
+            const introScreen = document.getElementById('intro-screen');
+            const startBtn = document.getElementById('start-btn');
+
+            const quizHeader = document.getElementById('quiz-header');
+            const quizScreen = document.getElementById('quiz-screen');
+            const progressText = document.getElementById('progress-text');
+            const progressBar = document.getElementById('progress-bar');
+            const questionNumber = document.getElementById('question-number');
+            const streakCounter = document.getElementById('streak-counter');
+            const questionText = document.getElementById('question-text');
+            const answersContainer = document.getElementById('answers-container');
+
+            const victoryScreen = document.getElementById('victory-screen');
+            const restartBtn = document.getElementById('restart-btn');
+
+            const flashCorrect = document.getElementById('flash-correct');
+            const correctMaintext = document.getElementById('correct-maintext');
+            const correctSubtext = document.getElementById('correct-subtext');
+            const flashWrong = document.getElementById('flash-wrong');
+
+            function formatNum(num) {
+                return num < 10 ? '0' + num : String(num);
+            }
+
+            function triggerCardAnim(el) {
+                el.classList.remove('animate-card-in');
+                void el.offsetWidth;
+                el.classList.add('animate-card-in');
+            }
+
+            function createConfetti() {
+                const colors = ['#FFD700', '#E60012', '#FFFFFF', '#0D0D0D'];
+                const count = window.innerWidth < 600 ? 22 : 38;
+                confettiLayer.innerHTML = '';
+
+                for (let i = 0; i < count; i++) {
+                    const piece = document.createElement('div');
+                    piece.className = 'confetti-piece';
+                    const w = 8 + Math.random() * 10;
+                    const h = 10 + Math.random() * 14;
+                    piece.style.width = w + 'px';
+                    piece.style.height = h + 'px';
+                    piece.style.left = (Math.random() * 100) + '%';
+                    piece.style.backgroundColor = colors[i % colors.length];
+                    piece.style.border = '1px solid #000';
+                    piece.style.animationDuration = (3.8 + Math.random() * 4.2) + 's';
+                    piece.style.animationDelay = (-Math.random() * 6) + 's';
+                    confettiLayer.appendChild(piece);
+                }
+            }
+
+            function renderQuestion() {
+                const q = questions[currentQuestion];
+                const displayNum = currentQuestion + 1;
+
+                progressText.textContent = formatNum(displayNum) + ' / ' + questions.length;
+                progressBar.style.width = ((displayNum / questions.length) * 100) + '%';
+                questionNumber.textContent = String(displayNum);
+                streakCounter.textContent = 'STREAK: ' + streak;
+                questionText.textContent = q.text;
+
+                const offset = (currentQuestion % 2 === 0) ? 0 : -4;
+                bgBanner.style.transform = 'translateY(' + offset + '%)';
+
+                answersContainer.innerHTML = '';
+                q.options.forEach(function (optText, idx) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'answer-btn';
+
+                    const numSpan = document.createElement('span');
+                    numSpan.className = 'btn-num font-display';
+                    numSpan.textContent = String(idx + 1);
+
+                    const textSpan = document.createElement('span');
+                    textSpan.className = 'btn-text font-comic';
+                    textSpan.textContent = optText;
+
+                    btn.appendChild(numSpan);
+                    btn.appendChild(textSpan);
+                    btn.addEventListener('click', function () {
+                        handleAnswer(idx);
+                    });
+
+                    answersContainer.appendChild(btn);
+                });
+
+                triggerCardAnim(quizScreen);
+            }
+
+            function handleAnswer(selectedIndex) {
+                if (isTransitioning) return;
+                isTransitioning = true;
+
+                const q = questions[currentQuestion];
+                const isCorrect = q.anyCorrect === true || selectedIndex === q.correctIndex;
+
+                if (isCorrect) {
+                    streak += 1;
+                    correctMaintext.textContent = q.correctMain || 'NICE!';
+                    correctSubtext.textContent = q.correctSub || 'CORRECT!';
+                    flashCorrect.classList.add('active');
+
+                    setTimeout(function () {
+                        flashCorrect.classList.remove('active');
+                        if (currentQuestion < questions.length - 1) {
+                            currentQuestion += 1;
+                            renderQuestion();
+                        } else {
+                            showVictory();
+                        }
+                        isTransitioning = false;
+                    }, 680);
+                } else {
+                    streak = 0;
+                    appContainer.classList.remove('shake-active');
+                    void appContainer.offsetWidth;
+                    appContainer.classList.add('shake-active');
+                    flashWrong.classList.add('active');
+
+                    setTimeout(function () {
+                        flashWrong.classList.remove('active');
+                        currentQuestion = 0;
+                        renderQuestion();
+                        isTransitioning = false;
+                    }, 920);
+                }
+            }
+
+            function showVictory() {
+                quizHeader.classList.add('hidden');
+                quizScreen.classList.add('hidden');
+                victoryScreen.classList.remove('hidden');
+                createConfetti();
+                confettiLayer.classList.remove('hidden');
+                triggerCardAnim(victoryScreen);
+            }
+
+            startBtn.addEventListener('click', function () {
+                if (isTransitioning) return;
+                isTransitioning = true;
+
+                correctMaintext.textContent = 'MISSION START!';
+                correctSubtext.textContent = 'ПОГНАЛИ!';
+                flashCorrect.classList.add('active');
+
+                setTimeout(function () {
+                    flashCorrect.classList.remove('active');
+                    introScreen.classList.add('hidden');
+                    confettiLayer.classList.add('hidden');
+                    quizHeader.classList.remove('hidden');
+                    quizScreen.classList.remove('hidden');
+                    currentQuestion = 0;
+                    streak = 0;
+                    renderQuestion();
+                    isTransitioning = false;
+                }, 620);
+            });
+
+            restartBtn.addEventListener('click', function () {
+                if (isTransitioning) return;
+                currentQuestion = 0;
+                streak = 0;
+                victoryScreen.classList.add('hidden');
+                quizHeader.classList.add('hidden');
+                quizScreen.classList.add('hidden');
+                introScreen.classList.remove('hidden');
+                createConfetti();
+                confettiLayer.classList.remove('hidden');
+                triggerCardAnim(introScreen);
+            });
+
+            createConfetti();
+        })();
+    </script>
+</body>
+</html>
